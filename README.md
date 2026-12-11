@@ -27,7 +27,7 @@ docker compose ps
 cd backend && mvn spring-boot:run
 
 # 3) 프런트엔드 (http://localhost:5173)
-cd frontend && npm install && npm run dev
+cd frontend && npm ci && npm run dev
 ```
 
 ## 검증
@@ -42,7 +42,6 @@ cd frontend && npm run build                     # 프런트엔드 타입 체크
 
 ```bash
 docker compose down          # 컨테이너 중지·삭제
-docker compose down -v       # + 볼륨(데이터)까지 삭제
 ```
 
 ## 포트
@@ -83,11 +82,8 @@ docker compose exec postgres psql -U postgres -d delivery \
 
 볼륨을 유지한 채 시드를 다시 적용하려면 `docker compose exec postgres psql -U postgres -d delivery -f /docker-entrypoint-initdb.d/01-local-seed.sql` (idempotent, `ON CONFLICT DO NOTHING`).
 
-## 이 저장소에서의 검증 기록 (2026-12-11)
+## 검증 기록
 
-작성 환경에 Docker CLI와 Java가 없어 아래는 기계에서 확인하지 못한 항목입니다:
-
-- `docker compose up` / `down` — Docker CLI 미설치로 미실행(대신 compose.yaml YAML 파싱과 이미지 태그 존재를 Docker Hub API로 확인)
-- `mvn spring-boot:run`, `/actuator/health` — JDK/Maven 미설치로 미실행(대신 pom.xml XML 검증, Spring Boot 3.4.5 Maven Central 존재 확인)
-
-확인한 항목: `frontend` `npm install` + `npm run build` 성공(React 19.3.1, Vite 8, TypeScript), `compose.yaml`/`application.yml` YAML 파싱, `pom.xml` XML 검증, compose 이미지 태그 5종 Docker Hub 존재 확인.
+- 프런트엔드 의존성 설치(`npm ci`), 타입 검사 및 빌드(`npm run build`), 린트(`npm run lint`)를 통과했습니다.
+- `compose.yaml`, `application.yml`, `pom.xml` 구문을 확인했습니다.
+- 작성 환경에 Docker CLI, JDK, Maven이 없어 Compose 기동과 백엔드 헬스 체크는 실행하지 못했습니다.
