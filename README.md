@@ -57,6 +57,32 @@ docker compose down -v       # + 볼륨(데이터)까지 삭제
 | 백엔드 | 8080 |
 | 프런트엔드 dev | 5173 |
 
+## 로컬 테스트 환경
+
+### Spring `local` 프로파일
+
+`backend/src/main/resources/application-local.yml`이 로컬 인프라(PG·Redis·Kafka·Temporal) 접속 정보를 담고, `SPRING_PROFILES_ACTIVE` 환경변수가 없으면 기본 활성화됩니다. JDBC/Redis/Kafka 클라이언트 의존성은 아직 없어 속성은 비활성 상태로 대기하며, 후속 구현에서 의존성 추가 시 그대로 적용됩니다.
+
+### 테스트 롤(역할) 계정 시드
+
+`infra/postgres/init/01-local-seed.sql`이 postgres 컨테이너 초기화 시 1회 실행되어 `delivery` DB에 4개 역할 테스트 계정을 만듭니다(운영 사용 금지, 인증은 후속 구현 대상):
+
+| username | 역할 | display_name |
+| --- | --- | --- |
+| customer1 | CUSTOMER (고객) | 테스트 고객 |
+| merchant1 | MERCHANT (점주) | 테스트 점주 |
+| rider1 | RIDER (라이더) | 테스트 라이더 |
+| operator1 | OPERATOR (운영자) | 테스트 운영자 |
+
+조회:
+
+```bash
+docker compose exec postgres psql -U postgres -d delivery \
+  -c "SELECT username, role FROM app_user ORDER BY id;"
+```
+
+볼륨을 유지한 채 시드를 다시 적용하려면 `docker compose exec postgres psql -U postgres -d delivery -f /docker-entrypoint-initdb.d/01-local-seed.sql` (idempotent, `ON CONFLICT DO NOTHING`).
+
 ## 이 저장소에서의 검증 기록 (2026-12-11)
 
 작성 환경에 Docker CLI와 Java가 없어 아래는 기계에서 확인하지 못한 항목입니다:
