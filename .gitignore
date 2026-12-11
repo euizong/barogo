@@ -1,0 +1,25 @@
+# Node / frontend
+node_modules/
+dist/
+coverage/
+*.log
+
+# Java / backend
+target/
+build/
+.gradle/
+*.class
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS (macOS resource forks / AppleDouble 포함)
+.DS_Store
+._*
